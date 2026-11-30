@@ -21,6 +21,9 @@ const reference = {
 	appliedMigrations: db.prepare("select name from migrations order by id").pluck().all(),
 	schema,
 	create: createStatements(db, Object.keys(schema)),
+	createIndexes: Object.fromEntries(
+		db.prepare("select name, sql from sqlite_master where type = 'index' and sql is not null order by name").all().map((r) => [r.name, r.sql]),
+	),
 };
 writeFileSync(output, `${JSON.stringify(reference, null, "\t")}\n`);
 console.log(`${output}: ${Object.keys(schema).length} tables, ${reference.migrations.length} migrations (${reference.version})`);

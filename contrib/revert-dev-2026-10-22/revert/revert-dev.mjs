@@ -2,6 +2,8 @@
 // Reverts an NPMplus installation that was upgraded to the develop build wrongly published as
 // 2026-10-22-r1 (commit 4deba11, version "2026-10-22-r1-4deba11-2.16.0") back to the state that
 // NPMplus 2026-11-18-r1 expects, so that the normal release images can be used again.
+// Installations that then followed :develop up to ae6589f (2026-11-20) are supported too: they are first
+// brought back to the 2026-10-22-r1 dev build state, in the same transaction.
 //
 // It must run inside the 2026-11-18-r1 image (it uses its node, better-sqlite3 and migration list),
 // before NPMplus starts. SQLite only.
@@ -21,6 +23,7 @@ import { createStatements, Database, describeSchema, diffSchemas } from "./schem
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PROD = JSON.parse(readFileSync(path.join(here, "reference/prod-2026-11-18-r1.json"), "utf8"));
 const DEV = JSON.parse(readFileSync(path.join(here, "reference/dev-2026-10-22-r1-4deba11.json"), "utf8"));
+const LATER = JSON.parse(readFileSync(path.join(here, "reference/dev-ae6589f.json"), "utf8"));
 
 const DATA = "/data";
 const DB_FILE = `${DATA}/npmplus/database.sqlite`;
@@ -29,6 +32,24 @@ const DRY_RUN = process.env.NPMPLUS_REVERT_DRY_RUN === "true";
 const PENDING = `${DATA}/npmplus/npmplus-revert-pending.json`;
 let committed = false;
 const DEV_ONLY_MIGRATIONS = DEV.migrations.filter((m) => !PROD.migrations.includes(m));
+// develop after 2026-10-22: 9 more migrations, and 5 prod migrations whose files and rows it removed
+const LATER_ONLY_MIGRATIONS = LATER.migrations.filter((m) => !DEV.migrations.includes(m));
+const LATER_REMOVED_MIGRATIONS = DEV.migrations.filter((m) => !LATER.migrations.includes(m));
+// the columns the develop migration 20261025170922_utc_dates converted from local time to UTC
+const UTC_DATE_COLUMNS = [
+	["auth", ["created_on", "modified_on"]],
+	["user", ["created_on", "modified_on"]],
+	["user_permission", ["created_on", "modified_on"]],
+	["proxy_host", ["created_on", "modified_on"]],
+	["redirection_host", ["created_on", "modified_on"]],
+	["dead_host", ["created_on", "modified_on"]],
+	["stream", ["created_on", "modified_on"]],
+	["access_list", ["created_on", "modified_on"]],
+	["certificate", ["created_on", "modified_on", "expires_on"]],
+	["access_list_auth", ["created_on", "modified_on"]],
+	["access_list_client", ["created_on", "modified_on"]],
+	["audit_log", ["created_on", "modified_on"]],
+];
 // tables whose definition the dev migrations changed; they are rebuilt with the exact 2026-11-18-r1 definition
 const REBUILT_TABLES = [
 	"access_list",
@@ -41,7 +62,8 @@ const REBUILT_TABLES = [
 	"user",
 ];
 // tables touched by the revert, checked against the dev reference before and the prod reference after
-const TOUCHED_TABLES = [...REBUILT_TABLES, "auth", "migrations"];
+const TOUCHED_TABLES = [...REBUILT_TABLES, "auth", "migrations", "user_permission"];
+const rebuiltWithProd = new Set();
 const FACTOR_TYPES = ["totp", "totp_pending", "backup_code"];
 
 const notes = [];
@@ -86,41 +108,73 @@ const checkImage = () => {
 	}
 };
 
-/** @returns {"none"|"prod"|"dev"} */
+/**
+ * Compares sets, not the order of the ids: on an old installation the ids follow the dates the migrations
+ * were applied, not the order of a fresh install.
+ * @returns {"prod"|"dev"|"later"}  2026-11-18-r1, 2026-10-22-r1 dev build, develop ae6589f
+ */
 const detectState = (db) => {
 	const applied = db.prepare("select name from migrations order by id").pluck().all();
-	const unknown = applied.filter((m) => !PROD.migrations.includes(m) && !DEV_ONLY_MIGRATIONS.includes(m));
-	const devApplied = applied.filter((m) => DEV_ONLY_MIGRATIONS.includes(m));
-	const prodMissing = PROD.migrations.filter((m) => !applied.includes(m));
-
+	const set = new Set(applied);
+	if (set.size !== applied.length) throw new Refusal("the migrations table contains the same migration twice");
+	const known = new Set([...PROD.migrations, ...DEV_ONLY_MIGRATIONS, ...LATER_ONLY_MIGRATIONS]);
+	const unknown = applied.filter((m) => !known.has(m));
 	if (unknown.length) {
 		throw new Refusal(
-			`the database contains migrations this tool does not know, it was probably used with a newer develop build: ${unknown.join(", ")}`,
+			`the database contains migrations this tool does not know, it was probably used with a develop build newer than ae6589f: ${unknown.join(", ")}`,
 		);
 	}
-	if (devApplied.length === 0) return "prod";
-	if (devApplied.length !== DEV_ONLY_MIGRATIONS.length) {
+	const count = (list) => list.filter((m) => set.has(m)).length;
+	const dev = count(DEV_ONLY_MIGRATIONS);
+	const later = count(LATER_ONLY_MIGRATIONS);
+	if (dev === 0 && later === 0) return "prod";
+	if (dev !== DEV_ONLY_MIGRATIONS.length) {
+		throw new Refusal(`only ${dev} of the ${DEV_ONLY_MIGRATIONS.length} migrations of the 2026-10-22-r1 dev build were applied, this state is not supported`);
+	}
+	if (later !== 0 && later !== LATER_ONLY_MIGRATIONS.length) {
 		throw new Refusal(
-			`only ${devApplied.length} of the ${DEV_ONLY_MIGRATIONS.length} migrations of the 2026-10-22-r1 dev build were applied, this state is not supported`,
+			`only ${later} of the ${LATER_ONLY_MIGRATIONS.length} migrations of develop ae6589f were applied: this develop build is not supported, start develop ae6589f once (or tell the tool author)`,
 		);
 	}
-	if (prodMissing.length) {
-		throw new Refusal(`prod migrations are missing from the database: ${prodMissing.join(", ")}`);
-	}
-	if (JSON.stringify(applied.filter((m) => PROD.migrations.includes(m))) !== JSON.stringify(PROD.appliedMigrations)) {
-		throw new Refusal("the prod migrations were applied in an unexpected order");
-	}
-	return "dev";
+	const removable = later ? LATER_REMOVED_MIGRATIONS : [];
+	const missing = PROD.migrations.filter((m) => !set.has(m) && !removable.includes(m));
+	if (missing.length) throw new Refusal(`prod migrations are missing from the database: ${missing.join(", ")}`);
+	if (later && count(LATER_REMOVED_MIGRATIONS)) throw new Refusal("develop ae6589f should have removed 5 migration rows, they are still there");
+	return later ? "later" : "dev";
 };
 
-const preflight = (db) => {
+const preflight = (db, state) => {
 	const lock = db.prepare("select is_locked from migrations_lock").pluck().all();
 	if (lock.some((l) => l)) throw new Refusal("the knex migration lock is held, is another NPMplus running on this /data ?");
 
-	const expected = Object.fromEntries([...TOUCHED_TABLES, "npmplus_location"].map((t) => [t, DEV.schema[t]]));
+	const reference = state === "later" ? LATER : DEV;
+	const expected = Object.fromEntries([...TOUCHED_TABLES, "npmplus_location"].map((t) => [t, reference.schema[t]]));
 	const problems = diffSchemas(describeSchema(db, Object.keys(expected)), expected);
 	if (problems.length) {
-		throw new Refusal(`the database schema is not the one of the 2026-10-22-r1 dev build:\n  ${problems.join("\n  ")}`);
+		throw new Refusal(`the database schema is not the one of ${reference.label}:\n  ${problems.join("\n  ")}`);
+	}
+
+	if (state === "later") {
+		// options of develop ae6589f without any 2026-11-18-r1 equivalent: approximating them would change the traffic
+		const dollar = db
+			.prepare("select distinct h.domain_names from npmplus_location l join proxy_host h on h.id = l.proxy_host_id where l.location_type = '$'")
+			.pluck()
+			.all();
+		if (dollar.length) {
+			throw new Refusal(`custom locations of type "$" do not exist in 2026-11-18-r1, change them first in the UI (hosts: ${dollar.join(" ")})`);
+		}
+		const v2 = db.prepare("select incoming_port from stream where npmplus_proxy_protocol_forwarding = 2").pluck().all();
+		if (v2.length) {
+			throw new Refusal(`PROXY protocol v2 forwarding does not exist in 2026-11-18-r1 (only v1), change these streams first in the UI (incoming ports: ${v2.join(" ")})`);
+		}
+		const modes = ["on_auto", "on_forced", "ram_only_auto", "ram_only_forced", "off_auto", "off_forced"];
+		for (const table of ["proxy_host", "npmplus_location"]) {
+			const odd = db.prepare(`select distinct npmplus_proxy_response_buffering from "${table}"`).pluck().all().filter((v) => !modes.includes(v));
+			if (odd.length) throw new Refusal(`unknown response buffering value(s) in ${table}: ${odd.join(", ")}`);
+		}
+		const auth = ["global", "none", "anubis", "tinyauth", "oauth2proxy", "voidauth", "authelia", "authentik", "authentik-send-basic-auth"];
+		const oddAuth = db.prepare("select distinct npmplus_auth_request from npmplus_location").pluck().all().filter((v) => !auth.includes(v));
+		if (oddAuth.length) throw new Refusal(`unknown location auth request value(s): ${oddAuth.join(", ")}`);
 	}
 
 	const types = db.prepare("select distinct type from auth").pluck().all();
@@ -139,15 +193,16 @@ const preflight = (db) => {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Recreates a table with the exact 2026-11-18-r1 definition, keeping the AUTOINCREMENT counter
+ * Recreates a table with the exact definition of a reference (2026-11-18-r1 by default), with its secondary
+ * indexes, keeping the AUTOINCREMENT counter
  */
-const rebuildTable = (db, table, rows, map) => {
+const rebuildTable = (db, table, rows, map, reference = PROD) => {
 	const seq = db.prepare("select seq from sqlite_sequence where name = ?").pluck().get(table);
-	const columns = PROD.schema[table].columns.map((c) => c.name);
+	const columns = reference.schema[table].columns.map((c) => c.name);
 	const old = `_npmplus_revert_old_${table}`;
 
 	db.exec(`alter table "${table}" rename to "${old}"`);
-	db.exec(PROD.create[table]);
+	db.exec(reference.create[table]);
 	const insert = db.prepare(
 		`insert into "${table}" (${columns.map((c) => `"${c}"`).join(", ")}) values (${columns.map(() => "?").join(", ")})`,
 	);
@@ -159,6 +214,12 @@ const rebuildTable = (db, table, rows, map) => {
 		insert.run(columns.map((c) => out[c]));
 	}
 	db.exec(`drop table "${old}"`);
+	for (const index of reference.schema[table].indexes.filter((i) => i.origin === "c")) {
+		const sql = reference.createIndexes[index.name];
+		if (!sql) throw new Error(`no CREATE INDEX statement for ${index.name} in ${reference.label}`);
+		db.exec(sql);
+	}
+	if (reference === PROD) rebuiltWithProd.add(table);
 
 	if (seq !== undefined && seq !== null) {
 		const current = db.prepare("select seq from sqlite_sequence where name = ?").pluck().get(table);
@@ -178,6 +239,98 @@ const hostMeta = (row) => {
 	meta.nginx_online = row.npmplus_nginx_online === 1;
 	meta.nginx_err = row.npmplus_nginx_err === "" ? null : row.npmplus_nginx_err;
 	return JSON.stringify(meta);
+};
+
+/**
+ * develop ae6589f -> 2026-10-22-r1 dev build state (the rest is then done by revertDatabase)
+ */
+const revertLaterDevelop = (db) => {
+	/* dates: 2026-11-18-r1 and the 2026-10-22-r1 dev build store local time, ae6589f converted everything to UTC.
+	   SQLite uses the TZ of the container, which must be the one NPMplus runs with (the TZ env of the compose). */
+	for (const [table, columns] of UTC_DATE_COLUMNS) {
+		for (const c of columns) db.prepare(`update "${table}" set "${c}" = datetime("${c}", 'localtime') where "${c}" is not null`).run();
+	}
+
+	const buffering = (value) => (value === "off_auto" || value === "off_forced" ? 1 : 0);
+	let forced = 0;
+	let ramOnly = 0;
+	const countBuffering = (value) => {
+		if (value.endsWith("_forced")) forced++;
+		if (value.startsWith("ram_only")) ramOnly++;
+	};
+
+	const hostAuth = new Map(db.prepare("select id, npmplus_auth_request from proxy_host").all().map((r) => [r.id, r.npmplus_auth_request]));
+	rebuildTable(
+		db,
+		"proxy_host",
+		db.prepare("select * from proxy_host order by id").all(),
+		(row) => {
+			countBuffering(row.npmplus_proxy_response_buffering);
+			return {
+				...row,
+				npmplus_crowdsec_appsec: row.npmplus_disable_crowdsec_appsec,
+				npmplus_proxy_request_buffering: row.npmplus_disable_proxy_request_buffering,
+				npmplus_proxy_response_buffering: buffering(row.npmplus_proxy_response_buffering),
+			};
+		},
+		DEV,
+	);
+	let inherited = 0;
+	rebuildTable(
+		db,
+		"npmplus_location",
+		db.prepare("select * from npmplus_location order by id").all(),
+		(row) => {
+			countBuffering(row.npmplus_proxy_response_buffering);
+			let auth = row.npmplus_auth_request;
+			if (auth === "global") {
+				// what ae6589f does when it renders the config: the location uses the auth request of its host
+				auth = hostAuth.get(row.proxy_host_id) ?? "none";
+				inherited++;
+			}
+			return {
+				...row,
+				location_type: ["=", "^~", "~", "~*"].includes(row.location_type) ? `${row.location_type} ` : row.location_type,
+				npmplus_auth_request: auth,
+				npmplus_crowdsec_appsec: row.npmplus_disable_crowdsec_appsec,
+				npmplus_proxy_request_buffering: row.npmplus_disable_proxy_request_buffering,
+				npmplus_proxy_response_buffering: buffering(row.npmplus_proxy_response_buffering),
+			};
+		},
+		DEV,
+	);
+	if (inherited) note(`${inherited} location(s) used the auth request "global" (= the host's), they now carry the host's value explicitly`);
+	if (ramOnly) note(`${ramOnly} host(s)/location(s) used the response buffering "RAM only", which 2026-11-18-r1 does not have: buffering stays on`);
+	if (forced) note(`${forced} host(s)/location(s) used a "forced" response buffering (ignoring X-Accel-Buffering), which 2026-11-18-r1 does not have`);
+
+	rebuildTable(db, "certificate", db.prepare("select * from certificate order by id").all(), (row) => ({ ...row, npmplus_dns_challenge: row.npmplus_dns_provider ? 1 : 0 }), DEV);
+	rebuildTable(db, "user", db.prepare('select * from "user" order by id').all(), (row) => ({ ...row, roles: row.npmplus_is_admin === 1 ? '["admin"]' : "[]" }), DEV);
+	rebuildTable(db, "user_permission", db.prepare("select * from user_permission order by id").all(), (row) => row, PROD);
+
+	/* migrations: forget the 9 later ones, give back the 5 prod rows ae6589f deleted */
+	db.prepare(`delete from migrations where name in (${LATER_ONLY_MIGRATIONS.map(() => "?").join(", ")})`).run(...LATER_ONLY_MIGRATIONS);
+	const rows = db.prepare("select id, name, batch, migration_time from migrations order by id").all();
+	const firstDev = Math.min(...rows.filter((r) => DEV_ONLY_MIGRATIONS.includes(r.name)).map((r) => r.id));
+	const used = new Set(rows.map((r) => r.id));
+	const gaps = [];
+	for (let id = 1; id < firstDev; id++) if (!used.has(id)) gaps.push(id);
+	const names = [...LATER_REMOVED_MIGRATIONS].sort();
+	const insert = db.prepare("insert into migrations (id, name, batch, migration_time) values (?, ?, ?, ?)");
+	if (gaps.length === names.length) {
+		// the deleted rows left these holes: same ids, batch and time of the row applied just before
+		names.forEach((name, i) => {
+			const before = rows.filter((r) => r.id < gaps[i]).at(-1) ?? rows[0];
+			insert.run(gaps[i], name, before.batch, before.migration_time);
+		});
+	} else {
+		const last = rows.filter((r) => r.id < firstDev).at(-1);
+		for (const name of names) insert.run(null, name, last.batch, last.migration_time);
+		note("the 5 migration rows deleted by develop ae6589f were added back after the others (their ids could not be found)");
+	}
+
+	const expected = Object.fromEntries([...TOUCHED_TABLES, "npmplus_location"].map((t) => [t, DEV.schema[t]]));
+	const problems = diffSchemas(describeSchema(db, Object.keys(expected)), expected);
+	if (problems.length) throw new Error(`develop ae6589f -> 2026-10-22-r1 dev build step did not give the expected schema, rolled back:\n  ${problems.join("\n  ")}`);
 };
 
 const revertDatabase = (db) => {
@@ -385,11 +538,20 @@ const revertDatabase = (db) => {
 	/* final check, still inside the transaction: anything unexpected rolls everything back */
 	const expected = Object.fromEntries(TOUCHED_TABLES.map((t) => [t, PROD.schema[t]]));
 	const problems = diffSchemas(describeSchema(db, TOUCHED_TABLES), expected);
-	const sql = createStatements(db, REBUILT_TABLES);
-	for (const t of REBUILT_TABLES) if (sql[t] !== PROD.create[t]) problems.push(`table ${t}: CREATE statement differs`);
+	const sql = createStatements(db, [...rebuiltWithProd]);
+	for (const t of rebuiltWithProd) if (sql[t] !== PROD.create[t]) problems.push(`table ${t}: CREATE statement differs`);
+	for (const t of rebuiltWithProd) {
+		for (const { name, origin } of PROD.schema[t].indexes) {
+			if (origin !== "c") continue;
+			const actual = db.prepare("select sql from sqlite_master where type = 'index' and name = ?").pluck().get(name);
+			if (actual !== PROD.createIndexes[name]) problems.push(`index ${name}: CREATE statement differs`);
+		}
+	}
 	if (db.prepare("select count(*) from sqlite_master where name = 'npmplus_location'").pluck().get()) problems.push("npmplus_location still exists");
 	const applied = db.prepare("select name from migrations order by id").pluck().all();
-	if (JSON.stringify(applied) !== JSON.stringify(PROD.appliedMigrations)) problems.push("migrations table differs from 2026-11-18-r1");
+	if (applied.length !== PROD.migrations.length || PROD.migrations.some((m) => !applied.includes(m))) {
+		problems.push("migrations table differs from 2026-11-18-r1");
+	}
 	const integrity = db.pragma("integrity_check", { simple: true });
 	if (integrity !== "ok") problems.push(`integrity check: ${integrity}`);
 	if (problems.length) throw new Error(`result differs from 2026-11-18-r1, rolled back:\n  ${problems.join("\n  ")}`);
@@ -415,6 +577,9 @@ const walk = (dir) =>
 const devFiles = () => {
 	const files = [
 		`${DATA}/npmplus/keys-ec.json`, // dev JWT keys, 2026-11-18-r1 creates its own keys.json
+		`${DATA}/npmplus/keys-ed25519.json`, // same, develop ae6589f
+		`${DATA}/nginx/default.conf`, // develop ae6589f, 2026-11-18-r1 writes them in /usr/local/nginx/conf/conf.d
+		`${DATA}/nginx/ip_ranges.conf`,
 		`${DATA}/npmplus/env.sha512sum`, // removing it makes 2026-11-18-r1 regenerate every nginx config
 		`${DATA}/tls/ech/config-ids.json`,
 		`${DATA}/tls/ech/config-ids.json.tmp`,
@@ -481,11 +646,17 @@ const reportPasswords = (db) => {
 };
 
 
-/** runs the database revert on an open database, then checks its integrity */
-const revertOn = (db) => {
+/** runs the database revert on an open database, in one transaction */
+const revertOn = (db, state) => {
+	rebuiltWithProd.clear();
 	db.pragma("foreign_keys = OFF");
 	db.pragma("legacy_alter_table = ON");
-	const fileOps = db.transaction(() => revertDatabase(db)).immediate();
+	const fileOps = db
+		.transaction(() => {
+			if (state === "later") revertLaterDevelop(db);
+			return revertDatabase(db);
+		})
+		.immediate();
 	db.pragma("legacy_alter_table = OFF");
 	return fileOps;
 };
@@ -507,9 +678,19 @@ const run = async () => {
 	}
 	checkImage();
 
-	const db = new Database(DB_FILE, { fileMustExist: true, readonly: DRY_RUN });
+	// a dry run never opens the real database: SQLite would create its -wal/-shm files next to it
+	let source = DB_FILE;
+	if (DRY_RUN) {
+		source = "/tmp/npmplus-revert-dry-run-source.sqlite";
+		for (const suffix of ["", "-wal"]) {
+			rmSync(`${source}${suffix}`, { force: true });
+			if (existsSync(`${DB_FILE}${suffix}`)) copyFileSync(`${DB_FILE}${suffix}`, `${source}${suffix}`);
+		}
+	}
+	const db = new Database(source, { fileMustExist: true, readonly: DRY_RUN });
 	try {
-		if (detectState(db) === "prod") {
+		const state = detectState(db);
+		if (state === "prod") {
 			if (existsSync(PENDING) && !DRY_RUN) {
 				const { copies, files } = JSON.parse(readFileSync(PENDING, "utf8"));
 				applyFiles({ copies }, files);
@@ -524,15 +705,20 @@ const run = async () => {
 			log("a previous revert stopped before its commit, starting again");
 			rmSync(PENDING, { force: true });
 		}
-		preflight(db);
-		log("2026-10-22-r1 dev build state detected and verified");
+		preflight(db, state);
+		if (state === "later") {
+			log("develop ae6589f state detected and verified (2026-10-22-r1 dev build, then :develop up to 2026-11-20)");
+			log(`dates will be converted back from UTC to local time with TZ=${process.env.TZ || "(unset, so UTC)"}: it must be the TZ NPMplus runs with`);
+		} else {
+			log("2026-10-22-r1 dev build state detected and verified");
+		}
 
 		// 1. always simulate on a copy first: proves the revert succeeds and lists every file that will change
 		const copy = "/tmp/npmplus-revert-simulation.sqlite";
 		rmSync(copy, { force: true });
 		await db.backup(copy);
 		const simulated = new Database(copy);
-		const plannedOps = revertOn(simulated);
+		const plannedOps = revertOn(simulated, state);
 		const files = devFiles();
 		log("simulation on a copy of the database succeeded");
 
@@ -556,7 +742,7 @@ const run = async () => {
 
 		// 3. the real revert, in one transaction that is only committed if the result matches 2026-11-18-r1
 		writeFileSync(PENDING, JSON.stringify({ copies: plannedOps.copies, files }));
-		const fileOps = revertOn(db);
+		const fileOps = revertOn(db, state);
 		committed = true;
 		db.pragma("wal_checkpoint(TRUNCATE)");
 		log("database reverted and verified against the 2026-11-18-r1 schema");

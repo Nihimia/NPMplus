@@ -1,6 +1,7 @@
 # Transitional image: official NPMplus 2026-11-18-r1, plus
 #  - npmplus-revert, which reverts an installation upgraded to the develop build wrongly released as
-#    2026-10-22-r1 (version 2026-10-22-r1-4deba11-2.16.0) to the state 2026-11-18-r1 expects;
+#    2026-10-22-r1 (version 2026-10-22-r1-4deba11-2.16.0), possibly followed by :develop up to ae6589f
+#    (2026-11-20), to the state 2026-11-18-r1 expects;
 #  - a one-time conversion of the argon2id password hashes written by that build back to bcrypt.
 # Once the revert is done and every account logged in once, switch back to the official image.
 FROM docker.io/zoeyvid/npmplus:2026-11-18-r1@sha256:de97158ec24f463ce2b7fe6bbac58afe0ee9f4e2eb6beed380b9af041b1abcf6

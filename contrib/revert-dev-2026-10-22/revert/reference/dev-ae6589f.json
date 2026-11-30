@@ -1,0 +1,1913 @@
+{
+	"label": "NPMplus develop ae6589f (2026-11-20)",
+	"version": "ae6589f",
+	"migrations": [
+		"20180618015850_initial.js",
+		"20180929054513_websockets.js",
+		"20181019052346_forward_host.js",
+		"20181113041458_http2_support.js",
+		"20181213013211_forward_scheme.js",
+		"20190104035154_disabled.js",
+		"20190215115310_customlocations.js",
+		"20190218060101_hsts.js",
+		"20190227065017_settings.js",
+		"20200410143839_access_list_client.js",
+		"20200410143840_access_list_client_fix.js",
+		"20201014143841_pass_auth.js",
+		"20210210154702_redirection_scheme.js",
+		"20210210154703_redirection_status_code.js",
+		"20210423103500_stream_domain.js",
+		"20211108145214_regenerate_default_host.js",
+		"20240427161436_stream_ssl.js",
+		"20240711144745_change_incoming_port_to_string.js",
+		"20240921100301_regenerate_default_host.js",
+		"20241230192345_change_forwarding_port_to_string.js",
+		"20250123132545_allow_empty_forwarding_port.js",
+		"20250518142020_allow_empty_stream_forwarding_port.js",
+		"20250627140440_stream_proxy_protocol_forwarding.js",
+		"20251111090000_redirect_auto_scheme.js",
+		"20260119174530_stream_proxy_ssl.js",
+		"20260127122645_stream_rename_pp_and_tls.js",
+		"20260131163528_trust_forwarded_proto.js",
+		"20260208140601_new_proxy_buttons.js",
+		"20260208223213_new_proxy_selections.js",
+		"20260214145603_http3_support.js",
+		"20260214205008_new_and_split_proxy_buttons.js",
+		"20260218120000_add_stream_description.js",
+		"20260325222306_proxy_location_config.js",
+		"20260325224622_stream_advanced_config.js",
+		"20260331194500_multiple_access_lists.js",
+		"20260404150850_revert_redirect_auto_scheme.js",
+		"20260604214922_auth_request_upstream.js",
+		"20260604223200_disable_uri_sanitisation.js",
+		"20260604231800_spoof_host_header.js",
+		"20260704213418_disable_uri_sanitisation_default.js",
+		"20260720220233_remove_spoof_host_header.js",
+		"20260721120000_token_valid_after.js",
+		"20260724211423_drop_access_list_relation_foreign_keys.js",
+		"20260724213114_restore_proxy_host_access_list.js",
+		"20260725143120_not_null_optional_columns.js",
+		"20260802121623_unique_constraints.js",
+		"20260817235458_remove_disable_uri_sanitisation.js",
+		"20260906220000_user_permission_meta.js",
+		"20260913183434_lowercase_emails.js",
+		"20260913183435_recache_gravatars.js",
+		"20260913183944_nickname_default.js",
+		"20260919230355_auth_factor_rows.js",
+		"20260924163000_upstream_location_access_list.js",
+		"20260925221019_remove_certificate_meta_files.js",
+		"20260925224722_remove_location_button_values.js",
+		"20260926003840_clean_audit_log_meta.js",
+		"20260926160524_meta_to_columns.js",
+		"20261008213833_mtls_bypass_auth_request.js",
+		"20261010135653_hard_delete.js",
+		"20261011120000_pass_auth_default.js",
+		"20261012163730_npmplus_location.js",
+		"20261021225038_mtls_force_https.js",
+		"20261025170922_utc_dates.js",
+		"20261106000930_location_auth_request_global.js",
+		"20261106144700_user_is_admin.js",
+		"20261108114500_location_type_without_space.js",
+		"20261108232614_not_null_user_permission_meta.js",
+		"20261115200436_proxy_buffering.js",
+		"20261115200829_disable_columns.js",
+		"20261119002126_drop_dns_challenge.js"
+	],
+	"appliedMigrations": [
+		"20180618015850_initial.js",
+		"20180929054513_websockets.js",
+		"20181019052346_forward_host.js",
+		"20181113041458_http2_support.js",
+		"20181213013211_forward_scheme.js",
+		"20190104035154_disabled.js",
+		"20190215115310_customlocations.js",
+		"20190218060101_hsts.js",
+		"20190227065017_settings.js",
+		"20200410143839_access_list_client.js",
+		"20200410143840_access_list_client_fix.js",
+		"20201014143841_pass_auth.js",
+		"20210210154702_redirection_scheme.js",
+		"20210210154703_redirection_status_code.js",
+		"20210423103500_stream_domain.js",
+		"20211108145214_regenerate_default_host.js",
+		"20240427161436_stream_ssl.js",
+		"20240711144745_change_incoming_port_to_string.js",
+		"20240921100301_regenerate_default_host.js",
+		"20241230192345_change_forwarding_port_to_string.js",
+		"20250123132545_allow_empty_forwarding_port.js",
+		"20250518142020_allow_empty_stream_forwarding_port.js",
+		"20250627140440_stream_proxy_protocol_forwarding.js",
+		"20251111090000_redirect_auto_scheme.js",
+		"20260119174530_stream_proxy_ssl.js",
+		"20260127122645_stream_rename_pp_and_tls.js",
+		"20260131163528_trust_forwarded_proto.js",
+		"20260208140601_new_proxy_buttons.js",
+		"20260208223213_new_proxy_selections.js",
+		"20260214145603_http3_support.js",
+		"20260214205008_new_and_split_proxy_buttons.js",
+		"20260218120000_add_stream_description.js",
+		"20260325222306_proxy_location_config.js",
+		"20260325224622_stream_advanced_config.js",
+		"20260331194500_multiple_access_lists.js",
+		"20260404150850_revert_redirect_auto_scheme.js",
+		"20260604214922_auth_request_upstream.js",
+		"20260604223200_disable_uri_sanitisation.js",
+		"20260604231800_spoof_host_header.js",
+		"20260704213418_disable_uri_sanitisation_default.js",
+		"20260724211423_drop_access_list_relation_foreign_keys.js",
+		"20260724213114_restore_proxy_host_access_list.js",
+		"20260720220233_remove_spoof_host_header.js",
+		"20260721120000_token_valid_after.js",
+		"20260725143120_not_null_optional_columns.js",
+		"20260802121623_unique_constraints.js",
+		"20260817235458_remove_disable_uri_sanitisation.js",
+		"20260913183434_lowercase_emails.js",
+		"20260913183435_recache_gravatars.js",
+		"20260913183944_nickname_default.js",
+		"20260919230355_auth_factor_rows.js",
+		"20260924163000_upstream_location_access_list.js",
+		"20260925221019_remove_certificate_meta_files.js",
+		"20260925224722_remove_location_button_values.js",
+		"20260926003840_clean_audit_log_meta.js",
+		"20260926160524_meta_to_columns.js",
+		"20261008213833_mtls_bypass_auth_request.js",
+		"20261010135653_hard_delete.js",
+		"20261011120000_pass_auth_default.js",
+		"20261012163730_npmplus_location.js",
+		"20261021225038_mtls_force_https.js",
+		"20260906220000_user_permission_meta.js",
+		"20261025170922_utc_dates.js",
+		"20261106000930_location_auth_request_global.js",
+		"20261106144700_user_is_admin.js",
+		"20261108114500_location_type_without_space.js",
+		"20261108232614_not_null_user_permission_meta.js",
+		"20261115200436_proxy_buffering.js",
+		"20261115200829_disable_columns.js",
+		"20261119002126_drop_dns_challenge.js"
+	],
+	"schema": {
+		"access_list": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "owner_user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "is_deleted",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "name",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "satisfy_any",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "pass_auth",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"access_list_auth": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "access_list_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "username",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "password",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"access_list_client": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "access_list_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "address",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "directive",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"audit_log": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "object_type",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "object_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "action",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"auth": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "type",
+					"type": "varchar(30)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "secret",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "is_deleted",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [
+				{
+					"name": "auth_user_id_type_index",
+					"unique": 0,
+					"origin": "c",
+					"columns": [
+						"user_id",
+						"type"
+					]
+				}
+			],
+			"foreignKeys": []
+		},
+		"certificate": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "owner_user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "is_deleted",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "provider",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "nice_name",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "domain_names",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "expires_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "npmplus_reuse_key",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_dns_provider",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_dns_provider_credentials",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_propagation_seconds",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"dead_host": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "owner_user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "is_deleted",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "domain_names",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "certificate_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "ssl_forced",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "advanced_config",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "http2_support",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'1'",
+					"pk": 0
+				},
+				{
+					"name": "hsts_enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "hsts_subdomains",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_http3_support",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_nginx_online",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_nginx_err",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_directory",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_certificate_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_verify_client_optional",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"knex_migrations": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "name",
+					"type": "varchar(255)",
+					"notnull": 0,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "batch",
+					"type": "INTEGER",
+					"notnull": 0,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "migration_time",
+					"type": "datetime",
+					"notnull": 0,
+					"dflt_value": null,
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"knex_migrations_lock": {
+			"columns": [
+				{
+					"name": "index",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "is_locked",
+					"type": "INTEGER",
+					"notnull": 0,
+					"dflt_value": null,
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"migrations": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "name",
+					"type": "varchar(255)",
+					"notnull": 0,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "batch",
+					"type": "INTEGER",
+					"notnull": 0,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "migration_time",
+					"type": "datetime",
+					"notnull": 0,
+					"dflt_value": null,
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"migrations_lock": {
+			"columns": [
+				{
+					"name": "index",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "is_locked",
+					"type": "INTEGER",
+					"notnull": 0,
+					"dflt_value": null,
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"npmplus_location": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "proxy_host_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "npmplus_enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'1'",
+					"pk": 0
+				},
+				{
+					"name": "path",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "location_type",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "forward_scheme",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'http'",
+					"pk": 0
+				},
+				{
+					"name": "forward_host",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "forward_port",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_noindex",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_disable_crowdsec_appsec",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_disable_proxy_request_buffering",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_proxy_response_buffering",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'on_auto'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_upstream_compression",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_fancyindex",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_x_frame_options",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'SAMEORIGIN'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_auth_request",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'global'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_auth_request_upstream",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "advanced_config",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_access_list_type",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'global'",
+					"pk": 0
+				}
+			],
+			"indexes": [
+				{
+					"name": "npmplus_location_proxy_host_id_index",
+					"unique": 0,
+					"origin": "c",
+					"columns": [
+						"proxy_host_id"
+					]
+				}
+			],
+			"foreignKeys": []
+		},
+		"npmplus_proxy_host_access_list": {
+			"columns": [
+				{
+					"name": "proxy_host_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "location_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 2
+				},
+				{
+					"name": "access_list_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 3
+				},
+				{
+					"name": "position",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [
+				{
+					"name": "(primary key)",
+					"unique": 1,
+					"origin": "pk",
+					"columns": [
+						"proxy_host_id",
+						"location_id",
+						"access_list_id"
+					]
+				}
+			],
+			"foreignKeys": []
+		},
+		"proxy_host": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "owner_user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "is_deleted",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "domain_names",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "forward_host",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "forward_port",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "access_list_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "certificate_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "ssl_forced",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "caching_enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "block_exploits",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "advanced_config",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "allow_websocket_upgrade",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "http2_support",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "forward_scheme",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'http'",
+					"pk": 0
+				},
+				{
+					"name": "enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'1'",
+					"pk": 0
+				},
+				{
+					"name": "locations",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": "'[]'",
+					"pk": 0
+				},
+				{
+					"name": "hsts_enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "hsts_subdomains",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "trust_forwarded_proto",
+					"type": "tinyint",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_disable_proxy_request_buffering",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_proxy_response_buffering",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'on_auto'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_noindex",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_x_frame_options",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'SAMEORIGIN'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_auth_request",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'none'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_http3_support",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_disable_crowdsec_appsec",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_upstream_compression",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_fancyindex",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_location_config",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_access_list_type",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'public'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_auth_request_upstream",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_nginx_online",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_nginx_err",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_directory",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_certificate_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_verify_client_optional",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_bypass_auth_request",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"redirection_host": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "owner_user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "is_deleted",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "domain_names",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "forward_domain_name",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "preserve_path",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "certificate_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "ssl_forced",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "block_exploits",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "advanced_config",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "http2_support",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'1'",
+					"pk": 0
+				},
+				{
+					"name": "hsts_enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "hsts_subdomains",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "forward_scheme",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "'$scheme'",
+					"pk": 0
+				},
+				{
+					"name": "forward_http_code",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'302'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_http3_support",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_nginx_online",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_nginx_err",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_directory",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_certificate_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_verify_client_optional",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"setting": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "name",
+					"type": "varchar(100)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "description",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "value",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				}
+			],
+			"indexes": [
+				{
+					"name": "(primary key)",
+					"unique": 1,
+					"origin": "pk",
+					"columns": [
+						"id"
+					]
+				}
+			],
+			"foreignKeys": []
+		},
+		"stream": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "owner_user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "is_deleted",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "incoming_port",
+					"type": "varchar(11)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "forwarding_host",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "forwarding_port",
+					"type": "varchar(12)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "tcp_forwarding",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "udp_forwarding",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "enabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'1'",
+					"pk": 0
+				},
+				{
+					"name": "certificate_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_proxy_protocol_forwarding",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_proxy_tls",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_description",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_advanced_config",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_nginx_online",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_nginx_err",
+					"type": "TEXT",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_directory",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_certificate_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_mtls_verify_client_optional",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"user": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "is_deleted",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "is_disabled",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				},
+				{
+					"name": "email",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "name",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "nickname",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": "''",
+					"pk": 0
+				},
+				{
+					"name": "avatar",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "roles",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": "'[]'",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_token_valid_after",
+					"type": "bigint",
+					"notnull": 1,
+					"dflt_value": "*",
+					"pk": 0
+				},
+				{
+					"name": "npmplus_is_admin",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": "'0'",
+					"pk": 0
+				}
+			],
+			"indexes": [],
+			"foreignKeys": []
+		},
+		"user_permission": {
+			"columns": [
+				{
+					"name": "id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 1
+				},
+				{
+					"name": "created_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "modified_on",
+					"type": "datetime",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "user_id",
+					"type": "INTEGER",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "visibility",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "proxy_hosts",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "redirection_hosts",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "dead_hosts",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "streams",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "access_lists",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "certificates",
+					"type": "varchar(255)",
+					"notnull": 1,
+					"dflt_value": null,
+					"pk": 0
+				},
+				{
+					"name": "meta",
+					"type": "json",
+					"notnull": 1,
+					"dflt_value": "'{}'",
+					"pk": 0
+				}
+			],
+			"indexes": [
+				{
+					"name": "user_permission_user_id_unique",
+					"unique": 1,
+					"origin": "c",
+					"columns": [
+						"user_id"
+					]
+				}
+			],
+			"foreignKeys": []
+		}
+	},
+	"create": {
+		"access_list": "CREATE TABLE \"access_list\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `created_on` datetime NOT NULL, `modified_on` datetime NOT NULL, `owner_user_id` integer NOT NULL, `is_deleted` integer NOT NULL DEFAULT '0', `name` varchar(255) NOT NULL, `meta` json NOT NULL, `satisfy_any` integer NOT NULL DEFAULT '0', `pass_auth` integer NOT NULL DEFAULT '0')",
+		"access_list_auth": "CREATE TABLE `access_list_auth` (`id` integer not null primary key autoincrement, `created_on` datetime not null, `modified_on` datetime not null, `access_list_id` integer not null, `username` varchar(255) not null, `password` varchar(255) not null, `meta` json not null)",
+		"access_list_client": "CREATE TABLE `access_list_client` (`id` integer not null primary key autoincrement, `created_on` datetime not null, `modified_on` datetime not null, `access_list_id` integer not null, `address` varchar(255) not null, `directive` varchar(255) not null, `meta` json not null)",
+		"audit_log": "CREATE TABLE `audit_log` (`id` integer not null primary key autoincrement, `created_on` datetime not null, `modified_on` datetime not null, `user_id` integer not null, `object_type` varchar(255) not null default '', `object_id` integer not null default '0', `action` varchar(255) not null, `meta` json not null)",
+		"auth": "CREATE TABLE `auth` (`id` integer not null primary key autoincrement, `created_on` datetime not null, `modified_on` datetime not null, `user_id` integer not null, `type` varchar(30) not null, `secret` varchar(255) not null, `meta` json not null, `is_deleted` integer not null default '0')",
+		"certificate": "CREATE TABLE \"certificate\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `created_on` datetime NOT NULL, `modified_on` datetime NOT NULL, `owner_user_id` integer NOT NULL, `is_deleted` integer NOT NULL DEFAULT '0', `provider` varchar(255) NOT NULL, `nice_name` varchar(255) NOT NULL DEFAULT '', `domain_names` json NOT NULL, `expires_on` datetime NOT NULL, `meta` json NOT NULL, `npmplus_reuse_key` integer NOT NULL DEFAULT '0', `npmplus_dns_provider` varchar(255) NOT NULL DEFAULT '', `npmplus_dns_provider_credentials` text NOT NULL DEFAULT '', `npmplus_propagation_seconds` integer NOT NULL DEFAULT '0')",
+		"dead_host": "CREATE TABLE `dead_host` (`id` integer not null primary key autoincrement, `created_on` datetime not null, `modified_on` datetime not null, `owner_user_id` integer not null, `is_deleted` integer not null default '0', `domain_names` json not null, `certificate_id` integer not null default '0', `ssl_forced` integer not null default '0', `advanced_config` text not null default '', `meta` json not null, `http2_support` integer not null default '0', `enabled` integer not null default '1', `hsts_enabled` integer not null default '0', `hsts_subdomains` integer not null default '0', `npmplus_http3_support` integer not null default '0', `npmplus_nginx_online` integer not null default '0', `npmplus_nginx_err` text not null default '', `npmplus_directory` varchar(255) not null default '', `npmplus_mtls_certificate_id` integer not null default '0', `npmplus_mtls_verify_client_optional` integer not null default '0')",
+		"knex_migrations": "CREATE TABLE `knex_migrations` (`id` integer not null primary key autoincrement, `name` varchar(255), `batch` integer, `migration_time` datetime)",
+		"knex_migrations_lock": "CREATE TABLE `knex_migrations_lock` (`index` integer not null primary key autoincrement, `is_locked` integer)",
+		"migrations": "CREATE TABLE `migrations` (`id` integer not null primary key autoincrement, `name` varchar(255), `batch` integer, `migration_time` datetime)",
+		"migrations_lock": "CREATE TABLE `migrations_lock` (`index` integer not null primary key autoincrement, `is_locked` integer)",
+		"npmplus_location": "CREATE TABLE \"npmplus_location\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `proxy_host_id` integer NOT NULL, `npmplus_enabled` integer NOT NULL DEFAULT '1', `path` text NOT NULL, `location_type` varchar(255) NOT NULL DEFAULT '', `forward_scheme` varchar(255) NOT NULL DEFAULT 'http', `forward_host` varchar(255) NOT NULL DEFAULT '', `forward_port` integer NOT NULL DEFAULT '0', `npmplus_noindex` integer NOT NULL DEFAULT '0', \"npmplus_disable_crowdsec_appsec\" integer NOT NULL DEFAULT '0', \"npmplus_disable_proxy_request_buffering\" integer NOT NULL DEFAULT '0', `npmplus_proxy_response_buffering` varchar(255) NOT NULL DEFAULT 'on_auto', `npmplus_upstream_compression` integer NOT NULL DEFAULT '0', `npmplus_fancyindex` integer NOT NULL DEFAULT '0', `npmplus_x_frame_options` varchar(255) NOT NULL DEFAULT 'SAMEORIGIN', `npmplus_auth_request` varchar(255) NOT NULL DEFAULT 'global', `npmplus_auth_request_upstream` varchar(255) NOT NULL DEFAULT '', `advanced_config` text NOT NULL DEFAULT '', `npmplus_access_list_type` varchar(255) NOT NULL DEFAULT 'global')",
+		"npmplus_proxy_host_access_list": "CREATE TABLE `npmplus_proxy_host_access_list` (`proxy_host_id` integer not null, `location_id` integer not null default '0', `access_list_id` integer not null, `position` integer not null default '0', primary key (`proxy_host_id`, `location_id`, `access_list_id`))",
+		"proxy_host": "CREATE TABLE \"proxy_host\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `created_on` datetime NOT NULL, `modified_on` datetime NOT NULL, `owner_user_id` integer NOT NULL, `is_deleted` integer NOT NULL DEFAULT '0', `domain_names` json NOT NULL, `forward_host` varchar(255) NOT NULL, `forward_port` integer NOT NULL DEFAULT '0', `access_list_id` integer NOT NULL DEFAULT '0', `certificate_id` integer NOT NULL DEFAULT '0', `ssl_forced` integer NOT NULL DEFAULT '0', `caching_enabled` integer NOT NULL DEFAULT '0', `block_exploits` integer NOT NULL DEFAULT '0', `advanced_config` text NOT NULL DEFAULT '', `meta` json NOT NULL, `allow_websocket_upgrade` integer NOT NULL DEFAULT '0', `http2_support` integer NOT NULL DEFAULT '0', `forward_scheme` varchar(255) NOT NULL DEFAULT 'http', `enabled` integer NOT NULL DEFAULT '1', `locations` json NOT NULL DEFAULT '[]', `hsts_enabled` integer NOT NULL DEFAULT '0', `hsts_subdomains` integer NOT NULL DEFAULT '0', `trust_forwarded_proto` tinyint NOT NULL DEFAULT '0', \"npmplus_disable_proxy_request_buffering\" integer NOT NULL DEFAULT '0', `npmplus_proxy_response_buffering` varchar(255) NOT NULL DEFAULT 'on_auto', `npmplus_noindex` integer NOT NULL DEFAULT '0', `npmplus_x_frame_options` varchar(255) NOT NULL DEFAULT 'SAMEORIGIN', `npmplus_auth_request` varchar(255) NOT NULL DEFAULT 'none', `npmplus_http3_support` integer NOT NULL DEFAULT '0', \"npmplus_disable_crowdsec_appsec\" integer NOT NULL DEFAULT '0', `npmplus_upstream_compression` integer NOT NULL DEFAULT '0', `npmplus_fancyindex` integer NOT NULL DEFAULT '0', `npmplus_location_config` text NOT NULL DEFAULT '', `npmplus_access_list_type` varchar(255) NOT NULL DEFAULT 'public', `npmplus_auth_request_upstream` varchar(255) NOT NULL DEFAULT '', `npmplus_nginx_online` integer NOT NULL DEFAULT '0', `npmplus_nginx_err` text NOT NULL DEFAULT '', `npmplus_directory` varchar(255) NOT NULL DEFAULT '', `npmplus_mtls_certificate_id` integer NOT NULL DEFAULT '0', `npmplus_mtls_verify_client_optional` integer NOT NULL DEFAULT '0', `npmplus_mtls_bypass_auth_request` integer NOT NULL DEFAULT '0')",
+		"redirection_host": "CREATE TABLE \"redirection_host\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `created_on` datetime NOT NULL, `modified_on` datetime NOT NULL, `owner_user_id` integer NOT NULL, `is_deleted` integer NOT NULL DEFAULT '0', `domain_names` json NOT NULL, `forward_domain_name` varchar(255) NOT NULL, `preserve_path` integer NOT NULL DEFAULT '0', `certificate_id` integer NOT NULL DEFAULT '0', `ssl_forced` integer NOT NULL DEFAULT '0', `block_exploits` integer NOT NULL DEFAULT '0', `advanced_config` text NOT NULL DEFAULT '', `meta` json NOT NULL, `http2_support` integer NOT NULL DEFAULT '0', `enabled` integer NOT NULL DEFAULT '1', `hsts_enabled` integer NOT NULL DEFAULT '0', `hsts_subdomains` integer NOT NULL DEFAULT '0', `forward_scheme` varchar(255) NOT NULL DEFAULT '$scheme', `forward_http_code` integer NOT NULL DEFAULT '302', `npmplus_http3_support` integer NOT NULL DEFAULT '0', `npmplus_nginx_online` integer not null default '0', `npmplus_nginx_err` text not null default '', `npmplus_directory` varchar(255) not null default '', `npmplus_mtls_certificate_id` integer not null default '0', `npmplus_mtls_verify_client_optional` integer not null default '0')",
+		"setting": "CREATE TABLE `setting` (`id` varchar(255) not null, `name` varchar(100) not null, `description` varchar(255) not null, `value` varchar(255) not null, `meta` json not null, primary key (`id`))",
+		"stream": "CREATE TABLE \"stream\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `created_on` datetime NOT NULL, `modified_on` datetime NOT NULL, `owner_user_id` integer NOT NULL, `is_deleted` integer NOT NULL DEFAULT '0', `incoming_port` varchar(11) NOT NULL, `forwarding_host` varchar(255) NOT NULL, `forwarding_port` varchar(12) NOT NULL DEFAULT '', `tcp_forwarding` integer NOT NULL DEFAULT '0', `udp_forwarding` integer NOT NULL DEFAULT '0', `meta` json NOT NULL, `enabled` integer NOT NULL DEFAULT '1', `certificate_id` integer NOT NULL DEFAULT '0', `npmplus_proxy_protocol_forwarding` integer NOT NULL DEFAULT '0', `npmplus_proxy_tls` integer NOT NULL DEFAULT '0', `npmplus_description` varchar(255) NOT NULL DEFAULT '', `npmplus_advanced_config` text NOT NULL DEFAULT '', `npmplus_nginx_online` integer not null default '0', `npmplus_nginx_err` text not null default '', `npmplus_directory` varchar(255) not null default '', `npmplus_mtls_certificate_id` integer not null default '0', `npmplus_mtls_verify_client_optional` integer not null default '0')",
+		"user": "CREATE TABLE \"user\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `created_on` datetime NOT NULL, `modified_on` datetime NOT NULL, `is_deleted` integer NOT NULL DEFAULT '0', `is_disabled` integer NOT NULL DEFAULT '0', `email` varchar(255) NOT NULL, `name` varchar(255) NOT NULL, `nickname` varchar(255) NOT NULL DEFAULT '', `avatar` varchar(255) NOT NULL, `roles` json NOT NULL DEFAULT '[]', `npmplus_token_valid_after` bigint NOT NULL DEFAULT '1796037737', `npmplus_is_admin` integer NOT NULL DEFAULT '0')",
+		"user_permission": "CREATE TABLE \"user_permission\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `created_on` datetime NOT NULL, `modified_on` datetime NOT NULL, `user_id` integer NOT NULL, `visibility` varchar(255) NOT NULL, `proxy_hosts` varchar(255) NOT NULL, `redirection_hosts` varchar(255) NOT NULL, `dead_hosts` varchar(255) NOT NULL, `streams` varchar(255) NOT NULL, `access_lists` varchar(255) NOT NULL, `certificates` varchar(255) NOT NULL, `meta` json NOT NULL DEFAULT '{}')"
+	},
+	"createIndexes": {
+		"auth_user_id_type_index": "CREATE INDEX `auth_user_id_type_index` on `auth` (`user_id`, `type`)",
+		"npmplus_location_proxy_host_id_index": "CREATE INDEX `npmplus_location_proxy_host_id_index` on `npmplus_location` (`proxy_host_id`)",
+		"user_permission_user_id_unique": "CREATE UNIQUE INDEX `user_permission_user_id_unique` on `user_permission` (`user_id`)"
+	}
+}

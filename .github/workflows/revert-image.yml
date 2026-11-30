@@ -23,7 +23,7 @@ jobs:
   build-test-push:
     if: ${{ github.repository == 'Nihimia/NPMplus' }}
     runs-on: [self-hosted, linux, x64, npmplus]
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
       packages: write
@@ -47,8 +47,11 @@ jobs:
       - name: Build
         run: docker build --pull -t npmplus-revert:ci contrib/revert-dev-2026-10-22
 
-      - name: End-to-end test (real 2026-10-14-r1, 2026-10-22-r1 dev build and 2026-11-18-r1 images)
-        run: bash contrib/revert-dev-2026-10-22/test/e2e.sh "${RUNNER_TEMP}/e2e" npmplus-revert:ci
+      - name: End-to-end test, 2026-10-22-r1 dev build (real 2026-10-14-r1, dev build and 2026-11-18-r1 images)
+        run: SCENARIO=4deba11 bash contrib/revert-dev-2026-10-22/test/e2e.sh "${RUNNER_TEMP}/e2e/4deba11" npmplus-revert:ci
+
+      - name: End-to-end test, then :develop up to ae6589f
+        run: SCENARIO=ae6589f bash contrib/revert-dev-2026-10-22/test/e2e.sh "${RUNNER_TEMP}/e2e/ae6589f" npmplus-revert:ci
 
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -82,6 +85,7 @@ jobs:
           docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '^(npmplus-revert|ghcr.io/nihimia/npmplus-revert):' | xargs -r docker image rm -f
           docker image rm -f docker.io/zoeyvid/npmplus:2026-10-14-r1 \
             docker.io/zoeyvid/npmplus:2026-11-18-r1@sha256:de97158ec24f463ce2b7fe6bbac58afe0ee9f4e2eb6beed380b9af041b1abcf6 \
-            ghcr.io/zoeyvid/npmplus@sha256:cc398134ba90f562799c4c11de51584f6c88d421463963251b25ddf6edeba7f3 alpine 2>/dev/null || true
+            ghcr.io/zoeyvid/npmplus@sha256:cc398134ba90f562799c4c11de51584f6c88d421463963251b25ddf6edeba7f3 \
+            ghcr.io/zoeyvid/npmplus@sha256:529605a4c9a7a7401148d1c9c41774dece497b5806e4f8f1e54bbeef4cab3f31 alpine 2>/dev/null || true
           docker builder prune --force --filter until=168h
           rm -rf "${RUNNER_TEMP}/docker-config"

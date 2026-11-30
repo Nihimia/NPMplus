@@ -7,10 +7,24 @@ la branche `develop` au lieu du tag de release (voir la discussion
 [ZoeyVid/NPMplus#4041](https://github.com/ZoeyVid/NPMplus/discussions/4041)). La version affichée par cette
 image est `2026-10-22-r1-4deba11-2.16.0`.
 
+Beaucoup d'installations sont ensuite passées sur `:develop`, comme proposé dans la discussion, en attendant la
+release suivante.
+
 Au démarrage, cette build a appliqué 19 migrations de base de données qui n'existent pas dans les releases.
 Elle a aussi modifié quelques fichiers de `/data`. Les releases suivantes, comme 2026-11-18-r1, refusent alors
 de démarrer : knex trouve dans la table `migrations` des migrations qu'il ne connaît pas. NPMplus ne sait pas
 défaire ces migrations, car toutes leurs fonctions `down` lèvent une erreur.
+
+### Versions prises en charge
+
+| Version affichée (`/app/package.json`) | Cas |
+|---|---|
+| `2026-10-22-r1-4deba11-2.16.0` | restée sur l'image publiée par erreur |
+| `ae6589f` | passée ensuite sur `:develop`, jusqu'au build du 20 novembre 2026 |
+
+Ce build de `develop` a ajouté 9 migrations. Il a aussi supprimé de la table `migrations` les lignes de 5
+migrations des releases, et converti toutes les dates en UTC. L'outil le ramène d'abord à l'état du 22 octobre,
+dans la même transaction. Tout autre build de `develop` est refusé sans rien modifier.
 
 ## La solution : une image de transition
 
@@ -56,8 +70,31 @@ releases normalement.
 | surnoms (`nickname`) vidés | recalculés à partir du nom, modifiables dans l'interface |
 | gravatars nommés `<id>.<ext>`, avatars envoyés dans `/data/npmplus/avatar` | gravatars renommés en `sha256(email).<ext>` comme le fait 2026-11-18-r1 ; avatars envoyés remplacés par l'image par défaut |
 | compteurs `AUTOINCREMENT` abaissés après des suppressions définitives | relevés au plus grand id cité dans le journal d'audit (2026-11-18-r1 ne réutilise jamais un id) |
-| fichiers `keys-ec.json`, `tls/ech/config-ids.json`, `tls/ech/nginx.conf`, `cert.pem`/`chain.pem` des certificats personnalisés, `*.conf.err` | supprimés (2026-11-18-r1 ne les utilise pas) |
+| fichiers `keys-ec.json`, `keys-ed25519.json`, `tls/ech/config-ids.json`, `tls/ech/nginx.conf`, `nginx/default.conf`, `nginx/ip_ranges.conf`, `cert.pem`/`chain.pem` des certificats personnalisés, `*.conf.err` | supprimés (2026-11-18-r1 ne les utilise pas) |
 | `env.sha512sum` resté identique, si bien que les configurations nginx ne sont pas régénérées | supprimé : 2026-11-18-r1 régénère toutes les configurations au démarrage |
+
+### En plus, pour `ae6589f`
+
+| Changement fait par `develop` ae6589f | Retour |
+|---|---|
+| dates converties en UTC (`20261025170922_utc_dates`) | remises à l'heure locale, celle qu'écrit 2026-11-18-r1 |
+| 5 lignes de migrations des releases supprimées | recréées, à leurs id d'origine quand la séquence le permet |
+| `roles` vidé au profit de `npmplus_is_admin` | `["admin"]` pour les administrateurs, colonne supprimée |
+| `npmplus_disable_crowdsec_appsec`, `npmplus_disable_proxy_request_buffering` | anciens noms, mêmes valeurs (même sens) |
+| buffering de réponse `on_*` / `off_*` / `ram_only_*` | `off_*` → désactivé ; `on_*` et `ram_only_*` → activé |
+| authentification `global` d'un emplacement | méthode de l'hôte, ce que fait ae6589f au moment de générer la configuration |
+| types d'emplacement `=`, `^~`, `~`, `~*` | `= `, `^~ `, `~ `, `~* ` (avec l'espace) |
+| colonne `npmplus_dns_challenge` supprimée | recréée : challenge DNS si un fournisseur DNS est renseigné |
+| colonne `user_permission.meta` | supprimée |
+
+> **Gardez la même variable `TZ`.** Les dates sont remises à l'heure locale avec le fuseau du conteneur. Il doit
+> être celui avec lequel NPMplus tournait sous `develop`, donc la même `TZ` dans le compose.
+
+Deux réglages de `develop` n'ont pas d'équivalent en 2026-11-18-r1. Les approcher changerait le trafic, donc
+l'outil **refuse** tant qu'ils sont utilisés : changez-les dans l'interface de `develop`, puis relancez.
+
+- un emplacement de type `$` ;
+- un flux en *PROXY protocol* **v2** (2026-11-18-r1 ne connaît que la v1).
 
 ### Ce qui ne peut pas être récupéré
 
@@ -72,6 +109,8 @@ comportement que vous aviez sous develop, donc celui qui fonctionne chez vous de
 - **Codes de secours 2FA générés sous develop** (argon2) : 2026-11-18-r1 ne peut pas les vérifier. Ils sont
   retirés, le TOTP reste actif. Régénérez des codes dans l'interface.
 - **Option « mTLS bypass auth request »** : elle n'existe pas en 2026-11-18-r1.
+- **Buffering « RAM only » et « forced »** (ae6589f) : ils n'existent pas en 2026-11-18-r1. Le buffering reste
+  activé, ou désactivé si vous l'aviez désactivé.
 - Les **sessions** sont fermées : 2026-11-18-r1 crée de nouvelles clés JWT. Reconnectez-vous et videz le cache
   du navigateur.
 
@@ -84,14 +123,15 @@ comportement que vous aviez sous develop, donc celui qui fonctionne chez vous de
    tar -C <dossier monté sur /data> -czf npmplus-data-avant-revert.tar.gz .
    ```
 
-2. **Vérifiez la version** actuelle. Elle doit être `2026-10-22-r1-4deba11-2.16.0` :
+2. **Vérifiez la version** actuelle. Elle doit être `2026-10-22-r1-4deba11-2.16.0` ou `ae6589f` :
 
    ```bash
    docker run --rm --entrypoint jq <image actuelle> -r .version /app/package.json
    ```
 
 3. **Variables d'environnement.** Si vous en avez changé pour la build develop, remettez-les comme pour une
-   release, par exemple `GOA_*` ou `NGINX_LOAD_GEOIP2_MODULE`. Si vous avez adapté des configurations
+   release, par exemple `GOA_*` ou `NGINX_LOAD_GEOIP2_MODULE`. `COOKIE_SECRET` n'existe que dans `develop`. **Ne
+   changez pas `TZ`.** Si vous avez adapté des configurations
    personnalisées (`/data/custom_nginx`, configurations avancées des hôtes) à des directives propres à develop,
    comme le module geoip natif, revenez à la syntaxe 2026-11-18-r1. Faites de même pour un script
    `tls/ech/cron.sh` adapté à develop.
@@ -121,12 +161,14 @@ l'image develop. Vous pouvez aussi restaurer l'archive faite à l'étape 1.
 
 ## Tests
 
-`test/e2e.sh` rejoue tout le scénario avec les vraies images :
+`test/e2e.sh` rejoue tout le scénario avec les vraies images, en `TZ=Europe/Paris`. Il a deux variantes :
+`SCENARIO=4deba11`, et `SCENARIO=ae6589f` (par défaut), qui passe ensuite sur `develop` ae6589f.
 
 1. création de données variées en 2026-10-14-r1 : listes d'accès multiples, emplacements HTTP/gRPC/fichiers/PHP,
    certificats personnalisé, mTLS et DNS, 2FA, éléments supprimés ou désactivés, flux, redirections ;
 2. passage sur la build develop fautive, puis un mois d'usage : connexions, TOTP activé sous develop, nouvel
-   hôte, nouvel utilisateur ;
+   hôte, nouvel utilisateur. Variante `ae6589f` : passage ensuite sur `develop` ae6589f, avec un hôte qui utilise
+   ses nouvelles options et un nouvel administrateur ;
 3. image de transition, puis image officielle 2026-11-18-r1 ;
 4. comparaison avec une **référence** passée directement de 2026-10-14-r1 à 2026-11-18-r1.
 
@@ -134,6 +176,10 @@ Il vérifie notamment :
 
 - l'essai à blanc ne modifie rien ;
 - chaque cas de refus ne modifie rien ;
+- une installation ancienne, dont les id de migrations ne suivent pas l'ordre d'une installation neuve, est
+  acceptée ;
+- après la migration inverse, la date de création de chaque ligne et la date d'expiration des certificats sont
+  identiques à la référence ;
 - le schéma est identique à la référence, texte des `CREATE TABLE` compris ;
 - la table `migrations` et les données non touchées par develop sont identiques ;
 - les connexions et la 2FA fonctionnent, et un mauvais mot de passe est refusé ;

@@ -1509,5 +1509,8 @@
 		"stream": "CREATE TABLE \"stream\" (`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL, `created_on` datetime NOT NULL, `modified_on` datetime NOT NULL, `owner_user_id` integer NOT NULL, `is_deleted` integer NOT NULL DEFAULT '0', `incoming_port` varchar(11) NOT NULL, `forwarding_host` varchar(255) NOT NULL, `forwarding_port` varchar(12), `tcp_forwarding` integer NOT NULL DEFAULT '0', `udp_forwarding` integer NOT NULL DEFAULT '0', `meta` json NOT NULL, `enabled` integer NOT NULL DEFAULT '1', `certificate_id` integer NOT NULL DEFAULT '0', \"npmplus_proxy_protocol_forwarding\" integer not null default '0', \"npmplus_proxy_tls\" integer not null default '0', `npmplus_description` varchar(255) null, `npmplus_advanced_config` text not null default '')",
 		"user": "CREATE TABLE `user` (`id` integer not null primary key autoincrement, `created_on` datetime not null, `modified_on` datetime not null, `is_deleted` integer not null default '0', `is_disabled` integer not null default '0', `email` varchar(255) not null, `name` varchar(255) not null, `nickname` varchar(255) not null, `avatar` varchar(255) not null, `roles` json not null)",
 		"user_permission": "CREATE TABLE `user_permission` (`id` integer not null primary key autoincrement, `created_on` datetime not null, `modified_on` datetime not null, `user_id` integer not null, `visibility` varchar(255) not null, `proxy_hosts` varchar(255) not null, `redirection_hosts` varchar(255) not null, `dead_hosts` varchar(255) not null, `streams` varchar(255) not null, `access_lists` varchar(255) not null, `certificates` varchar(255) not null)"
+	},
+	"createIndexes": {
+		"user_permission_user_id_unique": "CREATE UNIQUE INDEX `user_permission_user_id_unique` on `user_permission` (`user_id`)"
 	}
 }
