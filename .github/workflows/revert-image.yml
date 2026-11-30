@@ -1,0 +1,87 @@
+name: Transitional image (2026-10-22-r1 dev build -> 2026-11-18-r1)
+
+# Builds contrib/revert-dev-2026-10-22, runs its end-to-end test against the real NPMplus images,
+# and pushes the image to GHCR only if every test passed.
+# No pull_request trigger: this repository is public and the job runs on a self-hosted runner.
+on:
+  push:
+    branches:
+      - revert-dev-to-2026-11-18-r1
+    paths:
+      - "contrib/revert-dev-2026-10-22/**"
+      - "!contrib/revert-dev-2026-10-22/**.md"
+      - ".github/workflows/revert-image.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test-push:
+    if: ${{ github.repository == 'Nihimia/NPMplus' }}
+    runs-on: [self-hosted, linux, x64, npmplus]
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/nihimia/npmplus-revert
+      TAG: 2026-11-18-r1
+      DOCKER_BUILD_RECORD_UPLOAD: false
+      BUILDX_NO_DEFAULT_ATTESTATIONS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Docker configuration for this job only
+        run: |
+          echo "DOCKER_CONFIG=${RUNNER_TEMP}/docker-config" >> "$GITHUB_ENV"
+          mkdir -p "${RUNNER_TEMP}/docker-config"
+          if [ -d "$HOME/.docker/cli-plugins" ]; then ln -sfn "$HOME/.docker/cli-plugins" "${RUNNER_TEMP}/docker-config/cli-plugins"; fi
+          docker info --format 'rootless: {{json .SecurityOptions}} storage: {{.Driver}}'
+
+      - name: Build
+        run: docker build --pull -t npmplus-revert:ci contrib/revert-dev-2026-10-22
+
+      - name: End-to-end test (real 2026-10-14-r1, 2026-10-22-r1 dev build and 2026-11-18-r1 images)
+        run: bash contrib/revert-dev-2026-10-22/test/e2e.sh "${RUNNER_TEMP}/e2e" npmplus-revert:ci
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Push
+        run: |
+          short="$(git rev-parse --short HEAD)"
+          for tag in "$TAG" "$TAG-$short"; do
+            docker tag npmplus-revert:ci "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+          echo "Pushed $IMAGE:$TAG and $IMAGE:$TAG-$short" >> "$GITHUB_STEP_SUMMARY"
+          docker image inspect "$IMAGE:$TAG" --format '{{index .RepoDigests 0}}' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the package small
+        uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+        with:
+          package-name: npmplus-revert
+          package-type: container
+          min-versions-to-keep: 5
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker ps -aq --filter "name=^npmplus-revert-test-" | xargs -r docker rm -f
+          if [ -d "${RUNNER_TEMP}/e2e" ]; then docker run --rm -v "${RUNNER_TEMP}:/t" alpine rm -rf /t/e2e; fi
+          docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '^(npmplus-revert|ghcr.io/nihimia/npmplus-revert):' | xargs -r docker image rm -f
+          docker image rm -f docker.io/zoeyvid/npmplus:2026-10-14-r1 \
+            docker.io/zoeyvid/npmplus:2026-11-18-r1@sha256:de97158ec24f463ce2b7fe6bbac58afe0ee9f4e2eb6beed380b9af041b1abcf6 \
+            ghcr.io/zoeyvid/npmplus@sha256:cc398134ba90f562799c4c11de51584f6c88d421463963251b25ddf6edeba7f3 alpine 2>/dev/null || true
+          docker builder prune --force --filter until=168h
+          rm -rf "${RUNNER_TEMP}/docker-config"

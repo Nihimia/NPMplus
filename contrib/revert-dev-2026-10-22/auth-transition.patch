@@ -1,0 +1,52 @@
+--- a/app/models/auth.js
++++ b/app/models/auth.js
+@@ -1,6 +1,8 @@
+ // Objection Docs:
+ // http://vincit.github.io/objection.js/
+ 
++import { argon2, timingSafeEqual } from "node:crypto";
++import { promisify } from "node:util";
+ import bcrypt from "bcryptjs";
+ import { Model } from "objection";
+ import db from "../db.js";
+@@ -10,6 +12,26 @@
+ 
+ Model.knex(db());
+ 
++// npmplus-revert (transitional image only): the develop build wrongly released as 2026-10-22-r1 stored
++// passwords as argon2id JSON ({"memory":...,"nonce":...,"tag":...}). Accept such a hash once, then store the
++// password as bcrypt again, so that the official 2026-11-18-r1 image can check it.
++const deriveArgon2 = promisify(argon2);
++const verifyDevArgon2 = async (plain, stored) => {
++	try {
++		const { nonce, tag, ...params } = JSON.parse(stored);
++		const expected = Buffer.from(tag, "base64");
++		const actual = await deriveArgon2("argon2id", {
++			message: plain,
++			nonce: Buffer.from(nonce, "base64"),
++			tagLength: expected.length,
++			...params,
++		});
++		return timingSafeEqual(actual, expected);
++	} catch {
++		return false;
++	}
++};
++
+ const boolFields = ["is_deleted"];
+ 
+ function encryptPassword() {
+@@ -56,7 +78,12 @@
+ 	 * @param {String} password
+ 	 * @returns {Promise}
+ 	 */
+-	verifyPassword(password) {
++	async verifyPassword(password) {
++		if (typeof this.secret === "string" && this.secret.startsWith("{")) {
++			if (!(await verifyDevArgon2(password, this.secret))) return false;
++			await this.$query().patch({ type: this.type, secret: password });
++			return true;
++		}
+ 		return bcrypt.compare(password, this.secret);
+ 	}
+ 
